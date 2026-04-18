@@ -15,7 +15,6 @@
 #' A character string.
 #'
 #' @examples
-#' library(argon2)
 #' str <- "some text"
 #' raw <- charToRaw(str)
 #' raw

@@ -10,7 +10,6 @@
 #' A raw vector.
 #'
 #' @examples
-#' library(argon2)
 #' str <- "736F6D652074657874"
 #'
 #' charToRaw(str)

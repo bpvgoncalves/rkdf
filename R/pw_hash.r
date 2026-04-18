@@ -31,8 +31,6 @@
 #' Reference implementation \url{https://github.com/P-H-C/phc-winner-argon2}
 #'
 #' @examples
-#' library(argon2)
-#'
 #' pass <- "myPassw0rd!"
 #' hash <- pw_hash(pass)
 #' hash # store this

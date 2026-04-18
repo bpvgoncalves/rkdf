@@ -25,7 +25,6 @@
 #' Cryptography and Network Security (pp. 119-135). Springer Berlin Heidelberg.
 #'
 #' @examples
-#' library(argon2)
 #' blake2b("some string")
 #' blake2b("another", "with key")
 #' blake2b("another", "with key", 24)

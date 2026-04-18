@@ -34,14 +34,12 @@
 #' An object of type `argon2.raw` consisting of a list of 2 elements: raw_hash and salt.
 #'
 #' @examples
-#' library(argon2)
-#'
 #' pass <- "myPassw0rd!"
 #' hash <- argon2_hash(pass)
 #' hash # store this
 #'
 #' @export
-#' @useDynLib argon2 R_argon2_hasher
+#' @useDynLib rkdf R_argon2_hasher
 argon2_hash <- function(password, nonce=NULL, type="id", iterations=1,
                         memory=2048, threads=2, len = 64, as_raw = TRUE) {
 

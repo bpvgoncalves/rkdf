@@ -33,14 +33,12 @@
 #' An object of type `argon2.encoded` consisting of a the encoded_hash.
 #'
 #' @examples
-#' library(argon2)
-#'
 #' pass <- "myPassw0rd!"
 #' hash <- argon2_encode(pass)
 #' hash # store this
 #'
 #' @export
-#' @useDynLib argon2 R_argon2_encoder
+#' @useDynLib rkdf R_argon2_encoder
 argon2_encode <- function(password, nonce=NULL, type="id", iterations=1,
                           memory=2048, threads=2, len = 64) {
 
@@ -105,10 +103,9 @@ argon2_encode <- function(password, nonce=NULL, type="id", iterations=1,
 #' TRUE if the password matches, and FALSE otherwise.
 #'
 #' @export
-#' @useDynLib argon2 R_argon2_verify
+#' @useDynLib rkdf R_argon2_verify
 #'
 #' @examples
-#'
 #' # Checking 'argon2.encode' object
 #' encoded <- argon2_encode("password", memory = 4)
 #' argon2_verify(encoded, "password")
