@@ -1,16 +1,16 @@
-/*  Copyright (c) 2016 Drew Schmidt
+/*  Copyright (c) 2016-2017 Drew Schmidt
     All rights reserved.
-    
+
     Redistribution and use in source and binary forms, with or without
     modification, are permitted provided that the following conditions are met:
-    
+
     1. Redistributions of source code must retain the above copyright notice,
     this list of conditions and the following disclaimer.
-    
+
     2. Redistributions in binary form must reproduce the above copyright
     notice, this list of conditions and the following disclaimer in the
     documentation and/or other materials provided with the distribution.
-    
+
     THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
     "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
     TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
@@ -25,19 +25,72 @@
 */
 
 
+#include "argon2/argon2.h"
+
 #include "common.h"
-#include "random_uchars.h"
+// #include "random_uchars.h"
 
 
-SEXP R_gen_nonce(SEXP len_)
+#define CHECKRET(check) if (check != ARGON2_OK) error("%s\n", argon2_error_message(check))
+
+#define ENTROPY 64 // 64, 128, 256...
+#define SALTLEN ENTROPY
+#define HASHLEN ENTROPY
+#define ENCOLEN ENTROPY*4
+
+uint8_t salt[SALTLEN];
+uint8_t hash[HASHLEN];
+char    enco[ENCOLEN];
+
+#define VERSION  ARGON2_VERSION_13
+
+void secure_wipe_memory(void *v, size_t n);
+
+
+
+static inline int chartype2inttype(const char ctype[])
 {
-  SEXP ret;
-  const size_t len = INTEGER(len_)[0];
-  
-  PROTECT(ret = allocVector(RAWSXP, len));
-  uint8_t *const pt = RAW(ret);
-  random_uchars(pt, len);
-  
-  UNPROTECT(1);
-  return ret;
+  int itype;
+
+  if (strlen(ctype) == 2) {
+    itype = Argon2_id;
+  }
+  else {
+    switch (ctype[0])
+    {
+      case 'i':
+        itype = Argon2_i;
+        break;
+      case 'd':
+        itype = Argon2_d;
+        break;
+      default:
+        error(ERR_IMPOSSIBLE);
+    }
+  }
+
+  return itype;
+}
+
+
+SEXP R_argon2_verifier(SEXP hash_, SEXP pass_)
+{
+  int check;
+  const char *hash = CHARPT(hash_, 0);
+  const char *pass = CHARPT(pass_, 0);
+  int type;
+
+  if (strncmp(hash, "$argon2i$", 9) == 0) {
+    type = Argon2_i;
+  } else if (strncmp(hash, "$argon2d$", 9) == 0) {
+    type = Argon2_d;
+  } else if (strncmp(hash, "$argon2id$", 10) == 0) {
+    type = Argon2_id;
+  } else {
+    error("invalid argon2 hash");
+  }
+
+  check = argon2_verify(hash, pass, strlen(pass), type);
+
+  return ScalarLogical(check == ARGON2_OK);
 }

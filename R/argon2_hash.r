@@ -58,13 +58,13 @@ argon2_hash <- function(password, nonce=NULL, type="id", iterations=1,
     stop("argument 'threads' MUST be an integer value from 1 to 2^(24)-1.")
 
   if (is.null(nonce)) {
-    salt <- BLAKE2B(NULL, gen_nonce(128), len=16)
+    salt <- BLAKE2B(NULL, openssl::rand_bytes(16), len=16)
   } else if (is.integer(nonce)) {
     if (nonce > 64) {
       warning ("nonce value too big. Will use 64 bytes.")
       nonce <- 64
     }
-    salt <- BLAKE2B(NULL, gen_nonce(128), len=nonce)
+    salt <- BLAKE2B(NULL, openssl::rand_bytes(16), len=nonce)
   } else if (is.character(nonce)) {
     if(is.hex(nonce)) salt <- char_as_raw(nonce) else salt <- charToRaw(nonce)
   } else if (is.raw(nonce)) {

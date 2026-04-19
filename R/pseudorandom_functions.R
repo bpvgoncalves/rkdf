@@ -83,6 +83,7 @@ HMAC_SHA3_512 <- function(key, object) {
 #' @param object Input to be hashed. Can be a single string or a raw vector.
 #' @param len    Integer indicating the desired length (in bytes) for the output hash.
 #' Defaults to 64 (512-bit).
+#' @useDynLib rkdf R_blake2b
 #' @export
 BLAKE2B <- function(key, object, len = 64L)
 {

@@ -12,10 +12,9 @@ ARGON2_OBJS = \
 R_OBJS = \
 	argon2_native.o \
 	blake2.o \
-	gen_nonce.o \
-	pw_hash.o \
 	argon2_hash.o \
-	argon2_encode.o
+	argon2_encode.o \
+	argon2_verify.o
 
 OBJECTS = $(ARGON2_OBJS) $(R_OBJS)
 all: $(SHLIB)

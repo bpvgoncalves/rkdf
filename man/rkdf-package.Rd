@@ -8,6 +8,14 @@
 \description{
 Implements the Password-Based Key Derivation Function 2 (PBKDF2) according to the PKCS #5 v2.1 standard. The core implementation is derived from the original work by Sigfredo Ismael Nin Colón (MIT License, 2022) and has been packaged, refactored, and extended to better integrate with R.
 }
+\section{Acknowledgments}{
+
+The original PBKDF2 implementation was developed by
+Sigfredo Ismael Nin Colón and is included under the terms
+of the MIT License (2022). The R package structure, additional
+functionality, and tests were developed by Bruno Gonçalves (2025).
+}
+
 \author{
 \strong{Maintainer}: Bruno Gonçalves \email{bpvgoncalves@users.noreply.github.com} (\href{https://orcid.org/0000-0002-0797-7717}{ORCID}) (Primary author and maintainer) [copyright holder]
 
