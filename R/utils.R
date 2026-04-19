@@ -124,9 +124,9 @@ short_to_name <- function(short) {
 
   matches <- which(.normalized(algorithm_list$short_name) == .normalized(short))
   if (length(matches) == 0L)
-    rkdf_stop(sprintf("Unknown short name: %s", short, call. = FALSE))
+    rkdf_stop(sprintf("Unknown short name: %s", short))
   if (length(matches) > 1L)
-    rkdf_stop(sprintf("Ambiguous short name: %s", short, call. = FALSE))
+    rkdf_stop(sprintf("Ambiguous short name: %s", short))
 
   as.character(algorithm_list$frdly_name[matches])
 }
@@ -208,4 +208,52 @@ check_hmac_func <- function(x, name) {
   }
 
   invisible()
+}
+
+
+#' Convert the literal bytes of a raw (unsigned char*) to a
+#' string representation.  This is different from R's
+#' \code{rawToChar()}.
+#'
+#' @param raw    A raw vector.
+#' @param upper  Should hex digits A-F be given in uppercase?
+#' @param spaces Should the str use spaces?
+#'
+#' @return       A character string.
+#'
+#' @keywords internal
+raw_as_char <- function(raw, upper=TRUE, spaces=FALSE)
+{
+  if (!is.raw(raw))
+    stop("argument 'raw' must be of raw type")
+
+  check.is.flag(upper)
+  check.is.flag(spaces)
+
+  if (spaces) sep <- " " else sep <- ""
+  ret <- paste(raw, collapse = sep)
+  if (upper) ret <- toupper(ret)
+
+  return(ret)
+}
+
+
+#' Convert an hexadecimal encoded string to raw vector. This is different from R's
+#' \code{charToRaw()}.
+#'
+#' @param string  A string of hex encoded values.
+#'
+#' @return        A raw vector.
+#'
+#' @keywords internal
+char_as_raw <- function(string)
+{
+  if (!is.string(string))
+    stop("argument 'string' must be of character type")
+
+  if (!is.hex(string))
+    stop("argument 'string' has invalid hex characters or lenght")
+
+  string <- strsplit(gsub('(.{2})', '\\1 ', gsub(" ", "", string, fixed = TRUE)), " ", fixed=TRUE)[[1]]
+  return(as.raw(strtoi(string, 16L)))
 }
