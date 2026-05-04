@@ -19,9 +19,11 @@ rkdf_kdf_argon2(
 \item{password}{Character string; the input password to derive a key from.}
 
 \item{nonce}{Optional salt/nonce. Valid arguments are:
-- NULL (default): generates a random 16-byte nonce
-- Integer: length of random nonce to generate (max 64)
-- Character or raw vector: used directly as nonce}
+\itemize{
+\item NULL (default): generates a random 16-byte nonce
+\item Integer: length of random nonce to generate (max 64)
+\item Character or raw vector: used directly as nonce
+}}
 
 \item{type}{Choice of algorithm; currently supported: "i", "d", "id".
 Defaults to "id".}
