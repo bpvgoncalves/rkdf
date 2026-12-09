@@ -1,2 +1,7 @@
 .Rproj.user
 inst/doc
+src/Makevars
+*.log
+*.o
+*.so
+.positai

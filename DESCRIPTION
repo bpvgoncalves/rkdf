@@ -5,11 +5,25 @@ Authors@R: c(
     person("Bruno", "Gonçalves",
            email = "bpvgoncalves@users.noreply.github.com",
            role = c("aut", "cre", "cph"),
-           comment = c(ORCID = "0000-0002-0797-7717",
-                       "Primary author and maintainer")),
+           comment = c(ORCID = "0000-0002-0797-7717")),
     person("Sigfredo Ismael", "Nin Colón",
-           role = c("aut", "cph"),
-           comment = "Original PBKDF2 implementation (MIT, 2022)"))
+           role = c("ctb", "cph"),
+           comment = "Original PBKDF2 R implementation"),
+    person("Drew", "Schmidt",
+           role = c("ctb", "cph"),
+           comment = "Original 'argon2' R package"),
+    person("Daniel", "Dinu", 
+           role = c("ctb", "cph"),
+           comment = "Argon2 reference C implementation"),
+    person("Dmitry", "Khovratovich", 
+           role = c("ctb", "cph"),
+           comment = "Argon2 reference C implementation"),
+    person("Jean-Philippe", "Aumasson", 
+           role = c("ctb", "cph"),
+           comment = "Argon2 reference C implementation"),
+    person("Samuel", "Neves", 
+           role = c("ctb", "cph"),
+           comment = "Argon2 reference C implementation"))
 Description: Implements the Password-Based Key Derivation Function 2 (PBKDF2)
     according to the PKCS #5 v2.1 standard. The core implementation is derived
     from the original work by Sigfredo Ismael Nin Colón (MIT License, 2022)
@@ -28,4 +42,4 @@ Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 VignetteBuilder: knitr
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.2
