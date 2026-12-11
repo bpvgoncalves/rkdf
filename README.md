@@ -1,92 +1,101 @@
-# pbkdf2
+# rkdf
 
 <!-- badges: start -->
-[![R-CMD-check](https://github.com/bpvgoncalves/pbkdf2/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/bpvgoncalves/pbkdf2/actions/workflows/R-CMD-check.yaml)
+[![R-CMD-check](https://github.com/bpvgoncalves/rkdf/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/bpvgoncalves/rkdf/actions/workflows/R-CMD-check.yaml)
 [![Codecov test coverage](https://codecov.io/gh/bpvgoncalves/rkdf/graph/badge.svg)](https://app.codecov.io/gh/bpvgoncalves/rkdf)
 <!-- badges: end -->
 
-PBKDF2 takes a passphrase and a salt and returns a requested number, dkLen, of key bytes.  It generates the key bytes by repeatedly calling an internal function, f, until it has concatenated together enough blocks to return the requested number of key bytes. The function f recursively calls a pseudorandom function a requested number of iterations to produce a block of bytes to add to the key. The pseudorandom function is usually (and by default) an HMAC based on a hash function, such as specified in FIPS-NIST-198.
+**rkdf** is an R package for deriving cryptographic keys, hashing and verifying passwords with Argon2, and working with BIP39 mnemonics. It began as a fork of [pbkdf2](https://github.com/sigfredonin/pbkdf2) and now provides a common result format for PBKDF2, HKDF, and Argon2 key derivation.
 
-The PBKDF2 algorithm is described in detail in IETF RFC 8018.
+| Use case | Functions |
+| --- | --- |
+| Derive key bytes from a passphrase and salt with PBKDF2 | `rkdf_kdf_pbkdf2()` |
+| Derive context-specific key bytes from existing input keying material with HKDF | `rkdf_kdf_hkdf()` |
+| Derive key bytes from a password with Argon2id, Argon2i, or Argon2d | `rkdf_kdf_argon2()` |
+| Create and verify an encoded Argon2 password hash | `argon2_encode()`, `argon2_verify()` |
+| Convert entropy to English BIP39 words, validate the mnemonic checksum, and derive a 64-byte seed | `rkdf_mnemonic_to_words()`, `rkdf_mnemonic_validate()`, `rkdf_mnemonic_to_seed()` |
 
-## R/Basic
+The package also exports HMAC helpers for SHA-1, SHA-2, and SHA-3, and a BLAKE2B helper for keyed or unkeyed hashing.
 
-This is the R programming 101 version.  A call to the PBKDF2 function computes and returns the requested number of key bytes.  This is an advantage if only a small number of key bytes are required, as in the usual case of generating one key to encrypt some data.  It may be a disadvantage if a large number of key bytes are needed, as when a set of keys are to be generated from the same password.
+## Installation
 
-## R/R6
+Install the development version from GitHub:
 
-This the R6 OOP version. The PBDKF2_READER class is instantiated with the password, salt, number of iterations, and HMAC function to be used in the algorithm.  The read(count) method generates enough blocks to return the requested number of expanded key bytes.  If the count is not a multiple of the underlying block size (the hash length), then read(count) saves the leftover bytes.  Additional calls to read(count) return subsequent bytes from the sequence defined by the parameters, beginning with any leftover bytes, as if reading from a stream.  The close() method makes the remainder of the expanded key bytes inaccesible, so further calls to read(count) will throw an error.  The close() method also resets the internal variables to remove references to the parameters and any leftover state.
+```r
+install.packages("remotes")
+remotes::install_github("bpvgoncalves/rkdf")
+```
 
-## Unit Tests
+The package declares R 3.5 or later and depends on the R package `openssl`. Installing from source requires an R package build toolchain because rkdf compiles bundled C code.
 
-In PBKDF2, the actual calculations that map a passphrase and salt to key bytes are carried out in the pseudorandom function, either one specified as an argument, or the default hmac with algorithm sha-256 in the r digest package.  The unit tests verify that the pseudorandom function is called correctly and that the resulting key bytes are assembled and selected correctly to provide the result. The unit tests rely primarily on published test vectors, but can also rely on the results of direct calls to the specified pseudorandom function for some simple cases, such as when the test specifies just one iteration.
+## Key derivation
 
-The unit tests check usage with MD5, SHA-1, SHA-224, SHA-384, SHA-256, and SHA-512.  SHA-256 is tested using the default pseudorandom function. Iterations as large as 80,000 are tested.  Some tests are built into the unit test source, but many (from Anti-weakpasswords) are specified in .csv files, which makes it easy to add tests to meet unique requirements.
+The three KDF functions return the derived key alongside the algorithm, parameters, and a timestamp. PBKDF2 stores the key in `$masterkey`. HKDF and Argon2 store it in `$key`. These examples use demonstration inputs.
 
-## References
+```r
+library(rkdf)
 
-IETF RFC 8018  
-    PKCS #5: Password-Based Cryptography Specification Version 2.1  
-    January 2017  
-    Definition of function PBKDF2
+pbkdf2 <- rkdf_kdf_pbkdf2(
+  passphrase = "example passphrase",
+  salt = openssl::rand_bytes(16),
+  dkLen = 32
+)
 
-IETF RFC 7914  
-    The scrypt Password-Based Key Derivation Function  
-    August 2016  
-    Includes test vectors for PBKDF2 with HMAC-SHA-256.
+hkdf <- rkdf_kdf_hkdf(
+  salt = NULL,
+  ikm = openssl::rand_bytes(32),
+  info = "example context",
+  len = 32,
+  hash = "HMAC_SHA256"
+)
 
-IETF RFC 6070  
-    PKCS #5: Password-Based Key Derivation Function (PBKDF2) Test Vectors  
-    January 2011  
-    PBKDF2-HMAC-SHA1 test vectors
+argon2 <- rkdf_kdf_argon2(
+  password = "example passphrase",
+  iterations = 3,
+  memory = 64,
+  threads = 4,
+  len = 32
+)
 
-IETF RFC 4231  
-    Identifiers and Test Vectors for HMAC-SHA-224, HMAC-SHA-256, HMAC-SHA-384, and HMAC-SHA-512  
-    December 2005  
-    Test vectors for SHA2 HMAC variants that can be used as the pseudorandom function in PBKDF2.
+stopifnot(length(pbkdf2$masterkey) == 32L, length(hkdf$key) == 32L,
+          length(argon2$key) == 32L)
+```
 
-IETF RFC 2104  
-    HMAC: Keyed-Hashing for Message Authentication  
-    February 1997  
-    Specifies HMAC using a generic cryptographic function.
+To reproduce a derivation, reuse the original input, salt, and algorithm parameters. With Argon2, omitting `nonce` generates a random salt, available in `result$parameters$salt`. The Argon2 `memory` argument is in MiB and defaults to 2048 for both key derivation and password hashing.
 
-PBKDF2 Test Vectors  
-     https://github.com/Anti-weakpasswords/PBKDF2-Test-Vectors/releases  
-     March 2014  
-     Test vectors for PBKDF2 with HMAC -MD-5, -SHA-1, -SHA-224, -SHA-256,  
-     -SHA-384, -SHA-512 validated on over a half dozen PBKDF2 implementations.  
-     See the author's post at:  
-     https://stackoverflow.com/questions/5130513/pbkdf2-hmac-sha2-test-vectors
+## Password hashing and verification
 
-PBKDF2 HMAC-SHA-2 Test Vectors  
-    https://github.com/brycx/Test-Vector-Generation/blob/master/PBKDF2/pbkdf2-hmac-sha2-test-vectors.md  
-    January 2019
+```r
+encoded <- argon2_encode(
+  password = "example password",
+  iterations = 3,
+  memory = 64,
+  threads = 4
+)
 
-PBKDF2 Python implementation 2007-2011 Dwayne C. Litzenberger   
-    https://www.dlitz.net/software/python-pbkdf2/  
-    https://github.com/dlitz/python-pbkdf2  
-    Python code that the R implementation is modelled on.
+stored_hash <- encoded$encoded_hash
+stopifnot(argon2_verify(stored_hash, "example password"))
+```
 
-FIPS-NIST-180-4  
-    Secure Hash Standard,  
-    http://dx.doi.org/10.6028/NIST.FIPS.180-4  
-    August 2015  
-    Specifies SHA-1, SHA-224, SHA-256, SHA-384, SHA-512, SHA-512/224 and SHA-512/256.
+The encoded hash includes the salt and cost parameters needed for verification.
 
-FIPS-NIST-198  
-    The Keyed-Hash Message Authentication Code (HMAC)  
-    July 2008  
-    Describes a keyed-hash message authentication code (HMAC), that can be used with any  
-    iterative Approved cryptographic hash function, in combination with a shared secret key.
+## BIP39 mnemonics
 
-## License (MIT License)
+```r
+words <- rkdf_mnemonic_to_words(raw(16))  # Fixed entropy for this example
+stopifnot(rkdf_mnemonic_validate(words))
 
-Copyright © 2022 Sigfredo Ismael Nin Colón (signin@email.com)
+seed <- rkdf_mnemonic_to_seed(words, passphrase = "TREZOR")$masterkey
+stopifnot(length(seed) == 64L)
+```
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+For randomly generated words, pass entropy from `openssl::rand_bytes()`. The function accepts 16, 20, 24, 28, or 32 bytes, yielding 12, 15, 18, 21, or 24 words. Seed derivation currently converts inputs to UTF-8. For passphrases that require BIP39's Unicode NFKD normalization, supply the passphrase already normalized to NFKD.
 
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+## Standards and credits
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+- [RFC 8018](https://www.rfc-editor.org/rfc/rfc8018) documents PBKDF2.
+- [RFC 5869](https://www.rfc-editor.org/rfc/rfc5869) documents HKDF.
+- [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106) documents Argon2.
+- [BIP39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki) documents mnemonic generation and seed derivation.
 
-Country of Origin: USA
+The package is distributed under the [MIT License](LICENSE.md). It builds on Sigfredo Ismael Nin Colón's original [pbkdf2](https://github.com/sigfredonin/pbkdf2) implementation, Drew Schmidt's [argon2](https://github.com/wrathematics/argon2) R package, and the [Argon2 reference implementation](https://github.com/P-H-C/phc-winner-argon2). See [third-party credits](inst/COPYRIGHTS) and the [bundled Argon2 license](src/argon2/LICENSE).
