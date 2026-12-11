@@ -21,4 +21,4 @@ all: $(SHLIB)
 $(SHLIB): $(OBJECTS)
 
 clean:
-	rm -rf *.o *.so *.dll
+	rm -f $(OBJECTS) *.o *.so *.dll

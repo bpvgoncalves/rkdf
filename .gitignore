@@ -1,6 +1,7 @@
 .Rproj.user
 inst/doc
 src/Makevars
+config.*
 *.log
 *.o
 *.so
