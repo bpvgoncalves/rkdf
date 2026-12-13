@@ -6,14 +6,13 @@
 \alias{rkdf-package}
 \title{rkdf: Key Derivation Functions}
 \description{
-Implements the Password-Based Key Derivation Function 2 (PBKDF2) according to the PKCS #5 v2.1 standard. The core implementation is derived from the original work by Sigfredo Ismael Nin Colón (MIT License, 2022) and has been packaged, refactored, and extended to better integrate with R.
+Implements the PBKDF2, HKDF, and Argon2 key derivation functions and provides helpers for BIP39 mnemonics. Includes an adapted PBKDF2 R implementation, Argon2 R bindings, and the Argon2 reference implementation.
 }
 \section{Acknowledgments}{
 
-The original PBKDF2 implementation was developed by
-Sigfredo Ismael Nin Colón and is included under the terms
-of the MIT License (2022). The R package structure, additional
-functionality, and tests were developed by Bruno Gonçalves (2025).
+See the installed \file{COPYRIGHTS} file for the sources and license
+notices for the bundled PBKDF2 implementation, Argon2 bindings and
+reference code, and BIP39 English word list.
 }
 
 \author{
@@ -32,6 +31,7 @@ Other contributors:
   \item Dmitry Khovratovich (Argon2 reference C implementation) [contributor, copyright holder]
   \item Jean-Philippe Aumasson (Argon2 reference C implementation) [contributor, copyright holder]
   \item Samuel Neves (Argon2 reference C implementation) [contributor, copyright holder]
+  \item Thomas Pornin (Encoding code in the Argon2 reference implementation) [contributor]
 }
 
 }

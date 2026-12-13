@@ -1,9 +1,8 @@
 
 #' @section Acknowledgments:
-#' The original PBKDF2 implementation was developed by
-#' Sigfredo Ismael Nin Colón and is included under the terms
-#' of the MIT License (2022). The R package structure, additional
-#' functionality, and tests were developed by Bruno Gonçalves (2025).
+#' See the installed \file{COPYRIGHTS} file for the sources and license
+#' notices for the bundled PBKDF2 implementation, Argon2 bindings and
+#' reference code, and BIP39 English word list.
 #'
 #' @name rkdf-package
 #'

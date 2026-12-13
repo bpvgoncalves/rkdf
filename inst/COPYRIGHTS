@@ -1,20 +1,17 @@
-# Third-party code included in this package
-# ============================================
+# Third-party notices for rkdf
 
-## PBKDF2 (R implementation)
-Source: https://github.com/sigfredonin/pbkdf2
-Copyright (c) 2022 Sigfredo Ismael Nin Colón
-License: MIT
-[full MIT license text]
-
-## argon2 (R package)
-Source: https://github.com/wrathematics/argon2
-Copyright (c) 2016 Drew Schmidt
-License: BSD 2-Clause
-[full BSD-2 license text]
-
-## Argon2 (reference C implementation)
-Source: https://github.com/P-H-C/phc-winner-argon2
-Copyright (c) 2015 Daniel Dinu, Dmitry Khovratovich, Jean-Philippe Aumasson, Samuel Neves
-License: CC0 1.0 / Apache 2.0 (dual license)
-[full license texts]
+- PBKDF2 R implementation by Sigfredo Ismael Nin Colón. MIT.
+  See licenses/pbkdf2-mit.txt.
+- BIP39 English word list. MIT. See licenses/bip39-mit.txt for the source
+  and BIP authors.
+- argon2 R bindings from Drew Schmidt, with modifications by Bruno Gonçalves.
+  BSD 2-Clause. See licenses/argon2-r-bsd-2-clause.txt.
+- Argon2 reference C implementation by Daniel Dinu, Dmitry Khovratovich,
+  Jean-Philippe Aumasson, and Samuel Neves. CC0 1.0 Universal or Apache
+  License 2.0. See licenses/argon2.txt and src/argon2/LICENSE in the source tree.
+- The Argon2 encoding source includes code by Thomas Pornin, copyright 2015,
+  dedicated under CC0 1.0 Universal. Its original notice is in
+  src/argon2/encoding.c and the CC0 terms are in licenses/argon2.txt.
+- PBKDF2 CSV test fixtures from Anti-weakpasswords/PBKDF2-Test-Vectors.
+  The Unlicense. See tests/doc/PBKDF2-Test-Vectors-UNLICENSE.txt in the
+  source distribution.

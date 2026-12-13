@@ -23,12 +23,15 @@ Authors@R: c(
            comment = "Argon2 reference C implementation"),
     person("Samuel", "Neves", 
            role = c("ctb", "cph"),
-           comment = "Argon2 reference C implementation"))
-Description: Implements the Password-Based Key Derivation Function 2 (PBKDF2)
-    according to the PKCS #5 v2.1 standard. The core implementation is derived
-    from the original work by Sigfredo Ismael Nin Colón (MIT License, 2022)
-    and has been packaged, refactored, and extended to better integrate with R.
+           comment = "Argon2 reference C implementation"),
+    person("Thomas", "Pornin",
+           role = "ctb",
+           comment = "Encoding code in the Argon2 reference implementation"))
+Description: Implements the PBKDF2, HKDF, and Argon2 key derivation functions
+    and provides helpers for BIP39 mnemonics. Includes an adapted PBKDF2 R
+    implementation, Argon2 R bindings, and the Argon2 reference implementation.
 License: MIT + file LICENSE
+Copyright: See file COPYRIGHTS for third-party notices.
 Depends:
     R (>= 3.5)
 Imports:
