@@ -14,8 +14,33 @@ test_that("helpers work", {
   expect_error(makeStringRaw(NA))
 
   expect_error(name_to_oid("invalid_name"))
-  expect_error(short_to_name("Not Short"))
+  expect_error(name_to_oid(111), "must be a single string")
+  expect_error(name_to_oid(NULL), "must be a single string")
+  expect_error(name_to_oid(c(123, 456)), "must be a single string")
+
+  expect_error(short_to_name("Not Short"), "Unknown short name")
+  expect_error(short_to_name(111), "must be a single string")
+  expect_error(short_to_name(NULL), "must be a single string")
+  expect_error(short_to_name(c(123, 456)), "must be a single string")
+
+  expect_equal(oid_to_name("2.16.840.1.101.3.4.2.13"), "HMAC_SHA3_224")
   expect_error(oid_to_name("1.2.3.4.5.6.7.8.9.0"))
+  expect_error(oid_to_name(111), "must be a single string")
+  expect_error(oid_to_name(NULL), "must be a single string")
+  expect_error(oid_to_name(c(123, 456)), "must be a single string")
+
+  expect_equal(oid_to_len("2.16.840.1.101.3.4.2.13"), 28L)
+  expect_error(oid_to_len("1.2.3.4.5.6.7.8.9.0"), "Unknown OID")
+  expect_error(oid_to_len(111), "must be a single string")
+  expect_error(oid_to_len(NULL), "must be a single string")
+  expect_error(oid_to_len(c(123, 456)), "must be a single string")
+
+  expect_error(uintToRaw(-1), "must be positive")
+  expect_error(uintToRaw(1.5), "is not an integer")
+
+  expect_null(.normalized(NULL))
+  expect_equal(.normalized("lowercase"), "LOWERCASE")
+
 })
 
 
