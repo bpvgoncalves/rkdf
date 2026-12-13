@@ -1,5 +1,5 @@
 # PBKDF2 WRONG INPUTS -----------------------------------------------------------------------
-test_that("rkdf_kdf_pbkdf2() fails with wrong lenght", {
+test_that("rkdf_kdf_pbkdf2() fails with invalid lenght", {
 
   expect_error(rkdf_kdf_pbkdf2("pass", "salt", "sixteen"), "dkLen must be a number")
   expect_error(rkdf_kdf_pbkdf2("pass", "salt", NA), "dkLen must be a number")
@@ -13,9 +13,10 @@ test_that("rkdf_kdf_pbkdf2() fails with wrong lenght", {
 
 })
 
-test_that("rkdf_kdf_pbkdf2() fails with wrong iteration", {
+test_that("rkdf_kdf_pbkdf2() fails with invalid iteration", {
 
-  expect_error(rkdf_kdf_pbkdf2("pass", "salt", 16, "five hundred"), "iterations count must be a number")
+  expect_error(rkdf_kdf_pbkdf2("pass", "salt", 16, "five hundred"),
+               "iterations count must be a number")
   expect_error(rkdf_kdf_pbkdf2("pass", "salt", 16, NA), "iterations count must be a number")
   expect_error(rkdf_kdf_pbkdf2("pass", "salt", 16, NULL), "iterations count must be a number")
   expect_error(rkdf_kdf_pbkdf2("pass", "salt", 16, TRUE), "iterations count must be a number")
@@ -28,10 +29,12 @@ test_that("rkdf_kdf_pbkdf2() fails with wrong iteration", {
 
 })
 
-test_that("rkdf_kdf_pbkdf2() fails with wrong PRF info", {
+test_that("rkdf_kdf_pbkdf2() fails with invalid PRF info", {
 
-  expect_error(rkdf_kdf_pbkdf2("pass", "salt", 16, 100, "not-a-prf"), "must be a callable PRF function")
-  expect_error(rkdf_kdf_pbkdf2("pass", "salt", 16, 100, "1.2.3.not.an.oid"), "must be a callable PRF function")
+  expect_error(rkdf_kdf_pbkdf2("pass", "salt", 16, 100, "not-a-prf"),
+               "must be a callable PRF function")
+  expect_error(rkdf_kdf_pbkdf2("pass", "salt", 16, 100, "1.2.3.not.an.oid"),
+               "must be a callable PRF function")
   expect_error(rkdf_kdf_pbkdf2("pass", "salt", 16, 100, NA), "must be a callable PRF function")
   expect_error(rkdf_kdf_pbkdf2("pass", "salt", 16, 100, NULL), "must be a callable PRF function")
   expect_error(rkdf_kdf_pbkdf2("pass", "salt", 16, 100, TRUE), "must be a callable PRF function")
@@ -40,6 +43,13 @@ test_that("rkdf_kdf_pbkdf2() fails with wrong PRF info", {
 
 })
 
+
+test_that("rkdf_kdf_pbkdf2() fails with invalid password and salt inputs", {
+
+  expect_error(rkdf_kdf_pbkdf2(TRUE, "salt", 32), "makeStringRaw\\(\\): unexpected type")
+  expect_error(rkdf_kdf_pbkdf2("password", c("one", "two"), 32),
+               "character input must be length-1 and non-NA")
+})
 
 # PBKDF2-HMAC-SHA1 -----------------------------------------------------------------------
 # SHA-1 IETF RFC 6070 test vectors: various iteration counts, dkLen=hlen-HMAC-SHA-1=20
@@ -96,7 +106,8 @@ test_that("HMAC-SHA1: iterations", {
     expect_equal(result$parameters$prf, "1.3.6.1.5.5.8.1.2")
 })
 
-# SHA-1 IETF RFC 6070 test vectors: longer password and salt, and with special characters; also dkLen != hlen
+# SHA-1 IETF RFC 6070 test vectors: longer password and salt, and with special characters; also
+# dkLen != hlen
 test_that("HMAC-SHA1: pw salt dkLen", {
     expect_equal(
         rkdf_kdf_pbkdf2("passwordPASSWORDpassword", "saltSALTsaltSALTsaltSALTsaltSALTsalt", 25,
@@ -281,4 +292,3 @@ test_that("HMAC-SHA*: rkdf_kdf_pbkdf2() can handle tests from full pool", {
     expect_equal(result[[1]], wkb::hex2raw(test$SHA.512.0xResultInHex))
   }
 })
-

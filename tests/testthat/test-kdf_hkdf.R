@@ -43,6 +43,11 @@ test_that("rkdf_kdf_hkdf() fails with invalid inputs", {
   expect_error(rkdf_kdf_hkdf(salt, ikm, info, 64, c("SHA1", "SHA256")), "Invalid parameter `hash`")
   expect_error(rkdf_kdf_hkdf(salt, ikm, info, 64, ""), "Invalid parameter `hash`")
 
+  expect_error(rkdf_kdf_hkdf(TRUE, "input key", "context", 32, "SHA256"),
+               "Must be NULL, raw or character")
+  expect_error(rkdf_kdf_hkdf(NULL, NULL, "context", 32, "SHA256"), "Invalid parameter `ikm`")
+  expect_error(rkdf_kdf_hkdf(NULL, "input key", c("one", "two"), 32, "SHA256"),
+               "Invalid parameter `info`")
 })
 
 

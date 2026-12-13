@@ -271,3 +271,29 @@ test_that("Wrong parameters' circuit breakers work", {
   expect_equal(length(hash64$parameters$salt), 64)
 
 })
+
+test_that("Argon2 key derivation validates and caps generated nonce lengths", {
+  expect_error(
+    rkdf_kdf_argon2("password", nonce = TRUE, memory = 1, threads = 1),
+    "invalid type for 'nonce' argument"
+  )
+  expect_warning(
+    result <- rkdf_kdf_argon2("password", nonce = 65L, memory = 1, threads = 1),
+    "Will use 64 bytes"
+  )
+  expect_type(result$parameters$salt, "raw")
+  expect_length(result$parameters$salt, 64L)
+})
+
+test_that("Argon2 wrappers report native parameter validation errors", {
+  for (argon2 in list(argon2_encode, rkdf_kdf_argon2)) {
+    expect_error(
+      argon2("password", nonce = raw(7), memory = 1, threads = 1),
+      "Salt is too short"
+    )
+    expect_error(
+      argon2("password", nonce = raw(8), memory = 1, threads = 1, len = 3),
+      "Output is too short"
+    )
+  }
+})

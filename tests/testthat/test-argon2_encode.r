@@ -141,8 +141,25 @@ test_that("Wrong parameters' circuit breakers work", {
   expect_error(argon2_encode(1234, type="i", iterations=1, memory=8, threads=1))
 
   expect_error(argon2_encode("1234", 1234, type="i", iterations=1, memory=8, threads=1))
-  expect_error(argon2_encode(pass, nonce=2L, type="x", iterations=1, memory=1, threads=1))
+  expect_error(argon2_encode(pass, nonce=TRUE, memory=1, threads=1),
+               "invalid type for 'nonce' argument")
   expect_warning(argon2_encode(pass, 1234L, type="i", iterations=1, memory=8, threads=1))
 
 
+})
+
+test_that("Argon2 encoding caps generated nonces at 64 bytes", {
+  expect_warning(
+    encoded <- argon2_encode("password", nonce = 65L, memory = 1, threads = 1),
+    "Will use 64 bytes"
+  )
+  fields <- strsplit(as.character(encoded$encoded_hash), "$", fixed = TRUE)[[1]]
+  # The fifth PHC field is the salt in unpadded Base64.
+  expect_length(openssl::base64_decode(paste0(fields[5], "==")), 64L)
+  expect_true(argon2_verify(encoded, "password"))
+})
+
+test_that("Argon2 verification distinguishes malformed hashes", {
+  expect_error(argon2_verify("not-an-argon2-hash", "password"), "invalid argon2 hash")
+  expect_false(argon2_verify("$argon2id$truncated", "password"))
 })
